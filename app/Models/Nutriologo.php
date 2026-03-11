@@ -3,35 +3,31 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
-use Illuminate\Database\Eloquent\Relations\BelongsTo;
-use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class Nutriologo extends Model
 {
-    // Nombre de la tabla
+    // Nombre de la tabla 
     protected $table = 'nutriologos';
 
     protected $primaryKey = 'usuario_id';
     public $incrementing = false; // Ya que viene del ID de User
 
     protected $fillable = [
-        'usuario_id',
-        'cedulaProfesional',
-        'especialidad'
+        'usuario_id', 
+        'cedulaProfesional', 
+        'especialidad',
+        'foto_url'
     ];
 
-    public function user(): BelongsTo
-    {
+    public function user() {
         return $this->belongsTo(User::class, 'usuario_id');
     }
 
-    public function pacientes(): HasMany
-    {
+    public function pacientes() {
         return $this->hasMany(Paciente::class, 'nutriologo_id', 'usuario_id');
     }
 
-    public function dietasPrescritas(): HasMany
-    {
+    public function dietasPrescritas() {
         return $this->hasMany(Dieta::class, 'nutriologo_id', 'usuario_id');
     }
 }
