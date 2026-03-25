@@ -1,8 +1,8 @@
-/*
+<!-- /*
     * Vista para listar y gestionar los nutriólogos en NutriTrack Pro.
     * Muestra una tarjeta por cada nutriólogo con su foto, nombre, especialidad y opciones para editar o eliminar.
     * Utiliza Bootstrap para el diseño y estilos modernos.
-*/
+*/ -->
 
 @extends('layouts.app')
 
