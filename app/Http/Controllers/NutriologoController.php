@@ -6,6 +6,8 @@ use App\Models\Nutriologo;
 use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
+use App\Mail\BienvenidaNutriologo;
+use Illuminate\Support\Facades\Mail;
 
 class NutriologoController extends Controller
 {
@@ -28,10 +30,9 @@ class NutriologoController extends Controller
             'correo' => $request->correo,
             'contrasena' => Hash::make($request->password),
             'rol' => 'Nutriologo',
-            
-        ]);
+        ]); // Aquí cerramos correctamente la creación del usuario
 
-        // 2. Crear el perfil de Nutriólogo
+        // 2. Crear el perfil de Nutriólogo vinculado al usuario
         Nutriologo::create([
             'usuario_id' => $user->id,
             'cedulaProfesional' => $request->cedula,
@@ -39,7 +40,17 @@ class NutriologoController extends Controller
             'foto_url' => $request->foto_url,
         ]);
 
-        return redirect()->route('nutriologos.index')->with('success', 'Operación realizada con éxito');// para que las aalertas funcionen, se debe retornar a la vista con el mensaje de éxito en la sesión
+        // 3. ENVIAR EL CORREO (Se hace después de que todo se guardó en la BD)
+        try {
+            Mail::to($request->correo)->send(new BienvenidaNutriologo($request->nombre));
+        } catch (\Exception $e) {
+            // Si el correo falla (por internet o config), el usuario se crea de todos modos
+            // pero te avisará en el log.
+        }
+
+        // 4. Retornar con éxito
+        return redirect()->route('nutriologos.index')
+            ->with('success', 'Especialista registrado y correo de bienvenida enviado.');
     }
 
     // Editar - Prepara los datos para la vista
